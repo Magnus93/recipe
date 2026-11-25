@@ -16,6 +16,8 @@ import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
+import io.github.magnus93.recipe.core.CursorPage;
+import io.github.magnus93.recipe.core.RecipeCursor;
 import io.github.magnus93.recipe.core.RecipeService;
 import io.github.magnus93.recipe.core.RecipeDto;
 
@@ -35,17 +37,44 @@ class RecipeControllerTests {
 	}
 
 	@Test
-	void getRecipesReturnsAll() throws Exception {
-		given(recipeService.findAll()).willReturn(List.of(
-				new RecipeDto("8fK2xQ9mT4aZ", "Pancakes", 4, List.of(), List.of()),
-				new RecipeDto("Zq7Lm3Pw0bN1", "Tomato Soup", 2, List.of(), List.of())));
+	void getRecipesReturnsPageWithNextToken() throws Exception {
+		RecipeCursor next = new RecipeCursor("Tomato Soup", "Zq7Lm3Pw0bN1");
+		given(recipeService.findPage(null, 2)).willReturn(new CursorPage<>(
+				List.of(
+						new RecipeDto("8fK2xQ9mT4aZ", "Pancakes", 4, List.of(), List.of()),
+						new RecipeDto("Zq7Lm3Pw0bN1", "Tomato Soup", 2, List.of(), List.of())),
+				next));
 
-		mockMvc.perform(get("/recipes"))
+		mockMvc.perform(get("/recipes").param("size", "2"))
 				.andExpect(status().isOk())
-				.andExpect(jsonPath("$.length()").value(2))
-				.andExpect(jsonPath("$[0].name").value("Pancakes"))
-				.andExpect(jsonPath("$[0].id").value("rec_8fK2xQ9mT4aZ"))
-				.andExpect(jsonPath("$[0].portions").value(4));
+				.andExpect(jsonPath("$.items.length()").value(2))
+				.andExpect(jsonPath("$.items[0].name").value("Pancakes"))
+				.andExpect(jsonPath("$.items[0].id").value("rec_8fK2xQ9mT4aZ"))
+				.andExpect(jsonPath("$.items[0].portions").value(4))
+				.andExpect(jsonPath("$.continuation").value(PageToken.encode(next)));
+	}
+
+	@Test
+	void getRecipesPassesDecodedTokenToService() throws Exception {
+		RecipeCursor after = new RecipeCursor("Tomato Soup", "Zq7Lm3Pw0bN1");
+		given(recipeService.findPage(after, 20)).willReturn(new CursorPage<>(List.of(), null));
+
+		mockMvc.perform(get("/recipes").param("continuation", PageToken.encode(after)))
+				.andExpect(status().isOk())
+				.andExpect(jsonPath("$.items.length()").value(0))
+				.andExpect(jsonPath("$.continuation").doesNotExist());
+	}
+
+	@Test
+	void getRecipesWithInvalidTokenIsRejected() throws Exception {
+		mockMvc.perform(get("/recipes").param("continuation", "bad"))
+				.andExpect(status().isBadRequest());
+	}
+
+	@Test
+	void getRecipesWithTooLargePageSizeIsRejected() throws Exception {
+		mockMvc.perform(get("/recipes").param("size", "101"))
+				.andExpect(status().isBadRequest());
 	}
 
 	@Test
