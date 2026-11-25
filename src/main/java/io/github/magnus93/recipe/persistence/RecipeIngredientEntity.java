@@ -7,6 +7,7 @@ import java.math.BigDecimal;
 import lombok.Getter;
 
 @Entity
+@Table(name = "recipe_ingredients")
 @Getter
 public class RecipeIngredientEntity {
     @Id

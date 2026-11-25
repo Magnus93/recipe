@@ -39,7 +39,7 @@ public class RecipeController {
 
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
-	public RecipeResponse createRecipe(@Valid @RequestBody RecipeRequest request) {
+	public RecipeResponse createRecipe(@Valid @RequestBody RecipeCreateRequest request) {
 		return RecipeApiMapper.toResponse(recipeService.create(RecipeApiMapper.toDto(request)));
 	}
 

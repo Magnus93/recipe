@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 
 @Entity
+@Table(name = "recipe_steps")
 @Getter
 public class RecipeStepEntity {
     @Id
