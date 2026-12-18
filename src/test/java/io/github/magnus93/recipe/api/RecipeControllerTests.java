@@ -19,7 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import io.github.magnus93.recipe.core.CursorPage;
 import io.github.magnus93.recipe.core.RecipeCursor;
 import io.github.magnus93.recipe.core.RecipeService;
-import io.github.magnus93.recipe.core.RecipeDto;
+import io.github.magnus93.recipe.core.Recipe;
 
 @WebMvcTest(RecipeController.class)
 class RecipeControllerTests {
@@ -41,8 +41,20 @@ class RecipeControllerTests {
 		RecipeCursor next = new RecipeCursor("Tomato Soup", "Zq7Lm3Pw0bN1");
 		given(recipeService.findPage(null, 2)).willReturn(new CursorPage<>(
 				List.of(
-						new RecipeDto("8fK2xQ9mT4aZ", "Pancakes", 4, List.of(), List.of()),
-						new RecipeDto("Zq7Lm3Pw0bN1", "Tomato Soup", 2, List.of(), List.of())),
+						Recipe.builder()
+								.id("8fK2xQ9mT4aZ")
+								.name("Pancakes")
+								.portions(4)
+								.steps(List.of())
+								.ingredients(List.of())
+								.build(),
+						Recipe.builder()
+								.id("Zq7Lm3Pw0bN1")
+								.name("Tomato Soup")
+								.portions(2)
+								.steps(List.of())
+								.ingredients(List.of())
+								.build()),
 				next));
 
 		mockMvc.perform(get("/recipes").param("size", "2"))
@@ -79,7 +91,7 @@ class RecipeControllerTests {
 
 	@Test
 	void createRecipeReturnsCreated() throws Exception {
-		given(recipeService.create(any(RecipeDto.class))).willAnswer(invocation -> invocation.getArgument(0));
+		given(recipeService.create(any(Recipe.class))).willAnswer(invocation -> invocation.getArgument(0));
 
 		mockMvc.perform(post("/recipes")
 						.contentType(MediaType.APPLICATION_JSON)

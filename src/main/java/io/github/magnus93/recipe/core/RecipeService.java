@@ -15,9 +15,11 @@ import io.github.magnus93.recipe.persistence.RecipeRepository;
 public class RecipeService {
 
 	private final RecipeRepository recipeRepository;
+	private final RecipeEntityMapper recipeMapper;
 
-	public RecipeService(RecipeRepository recipeRepository) {
+	public RecipeService(RecipeRepository recipeRepository, RecipeEntityMapper recipeMapper) {
 		this.recipeRepository = recipeRepository;
+		this.recipeMapper = recipeMapper;
 	}
 
 	/**
@@ -25,7 +27,7 @@ public class RecipeService {
 	 * @param size   max number of recipes to return
 	 */
 	@Transactional(readOnly = true)
-	public CursorPage<RecipeDto> findPage(RecipeCursor after, int size) {
+	public CursorPage<Recipe> findPage(RecipeCursor after, int size) {
 		// Fetch one extra row to find out if there is a next page.
 		Limit limit = Limit.of(size + 1);
 		List<RecipeEntity> rows = after == null
@@ -33,18 +35,18 @@ public class RecipeService {
 				: recipeRepository.findPageAfter(after.name(), after.id(), limit);
 
 		boolean hasMore = rows.size() > size;
-		List<RecipeDto> items = rows.stream().limit(size).map(RecipeEntityMapper::toDto).toList();
+		List<Recipe> items = rows.stream().limit(size).map(recipeMapper::map).toList();
 
 		RecipeCursor next = null;
 		if (hasMore) {
-			RecipeDto last = items.getLast();
-			next = new RecipeCursor(last.name(), last.id());
+			Recipe last = items.getLast();
+			next = new RecipeCursor(last.getName(), last.getId());
 		}
 		return new CursorPage<>(items, next);
 	}
 
-	public RecipeDto create(RecipeDto recipe) {
-		return RecipeEntityMapper.toDto(recipeRepository.save(RecipeEntityMapper.toEntity(recipe)));
+	public Recipe create(Recipe recipe) {
+		return recipeMapper.map(recipeRepository.save(recipeMapper.toEntity(recipe)));
 	}
 
 }

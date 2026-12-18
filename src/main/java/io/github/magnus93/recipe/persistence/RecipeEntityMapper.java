@@ -1,29 +1,31 @@
 package io.github.magnus93.recipe.persistence;
 
-import io.github.magnus93.recipe.core.IngredientDto;
-import io.github.magnus93.recipe.core.RecipeDto;
+import org.springframework.stereotype.Component;
 
-public final class RecipeEntityMapper {
+import io.github.magnus93.recipe.core.Recipe;
 
-	private RecipeEntityMapper() {
+@Component
+public class RecipeEntityMapper {
+
+	private final IngredientEntityMapper ingredientMapper;
+
+	public RecipeEntityMapper(IngredientEntityMapper ingredientMapper) {
+		this.ingredientMapper = ingredientMapper;
 	}
 
-	public static RecipeDto toDto(RecipeEntity entity) {
-		return new RecipeDto(
-				entity.getId(),
-				entity.getName(),
-				entity.getPortions(),
-				entity.getSteps().stream().map(RecipeStepEntity::getText).toList(),
-				entity.getIngredients().stream().map(RecipeEntityMapper::toDto).toList());
-	}
-
-	public static IngredientDto toDto(RecipeIngredientEntity entity) {
-		return new IngredientDto(entity.getName(), entity.getAmount(), entity.getUnit(), entity.getNote());
+	public Recipe map(RecipeEntity entity) {
+		return Recipe.builder()
+				.id(entity.getId())
+				.name(entity.getName())
+				.portions(entity.getPortions())
+				.steps(entity.getSteps().stream().map(RecipeStepEntity::getText).toList())
+				.ingredients(entity.getIngredients().stream().map(ingredientMapper::map).toList())
+				.build();
 	}
 
 	// TODO: steps and ingredients are not mapped yet
-	public static RecipeEntity toEntity(RecipeDto dto) {
-		return new RecipeEntity(dto.name(), dto.portions());
+	public RecipeEntity toEntity(Recipe recipe) {
+		return new RecipeEntity(recipe.getName(), recipe.getPortions());
 	}
 
 }

@@ -15,7 +15,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.github.magnus93.recipe.core.CursorPage;
-import io.github.magnus93.recipe.core.RecipeDto;
+import io.github.magnus93.recipe.core.Recipe;
 import io.github.magnus93.recipe.core.RecipeService;
 
 @RestController
@@ -37,7 +37,7 @@ public class RecipeController {
 	public PageResponse<RecipeResponse> getRecipes(
 			@RequestParam(defaultValue = "20") @Min(1) @Max(100) int size,
 			@RequestParam(required = false) String continuation) {
-		CursorPage<RecipeDto> page = recipeService.findPage(PageToken.decode(continuation), size);
+		CursorPage<Recipe> page = recipeService.findPage(PageToken.decode(continuation), size);
 		return new PageResponse<>(
 				PageToken.encode(page.next()),
 				page.items().stream().map(RecipeApiMapper::toResponse).toList());
@@ -46,7 +46,7 @@ public class RecipeController {
 	@PostMapping
 	@ResponseStatus(HttpStatus.CREATED)
 	public RecipeResponse createRecipe(@Valid @RequestBody RecipeCreateRequest request) {
-		return RecipeApiMapper.toResponse(recipeService.create(RecipeApiMapper.toDto(request)));
+		return RecipeApiMapper.toResponse(recipeService.create(RecipeApiMapper.map(request)));
 	}
 
 }

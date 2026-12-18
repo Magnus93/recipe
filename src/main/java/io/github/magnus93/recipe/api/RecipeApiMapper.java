@@ -1,9 +1,7 @@
 package io.github.magnus93.recipe.api;
 
-import java.util.List;
-
-import io.github.magnus93.recipe.core.IngredientDto;
-import io.github.magnus93.recipe.core.RecipeDto;
+import io.github.magnus93.recipe.core.Ingredient;
+import io.github.magnus93.recipe.core.Recipe;
 
 final class RecipeApiMapper {
 
@@ -12,31 +10,41 @@ final class RecipeApiMapper {
 	private RecipeApiMapper() {
 	}
 
-	static RecipeDto toDto(RecipeCreateRequest request) {
-		return new RecipeDto(
-				null,
-				request.name(),
-				request.portions(),
-				request.steps() == null ? List.of() : request.steps(),
-				request.ingredients() == null ? List.of()
-						: request.ingredients().stream().map(RecipeApiMapper::toDto).toList());
+	static Recipe map(RecipeCreateRequest request) {
+		return Recipe.builder()
+				.name(request.getName())
+				.portions(request.getPortions())
+				.steps(request.getSteps())
+				.ingredients(request.getIngredients().stream().map(RecipeApiMapper::map).toList())
+				.build();
 	}
 
-	static IngredientDto toDto(IngredientRequest request) {
-		return new IngredientDto(request.name(), request.amount(), request.unit(), request.note());
+	static Ingredient map(IngredientRequest request) {
+		return Ingredient.builder()
+				.name(request.getName())
+				.amount(request.getAmount())
+				.unit(request.getUnit())
+				.note(request.getNote())
+				.build();
 	}
 
-	static RecipeResponse toResponse(RecipeDto recipe) {
-		return new RecipeResponse(
-				ID_PREFIX + recipe.id(),
-				recipe.name(),
-				recipe.portions(),
-				recipe.steps(),
-				recipe.ingredients().stream().map(RecipeApiMapper::toResponse).toList());
+	static RecipeResponse toResponse(Recipe recipe) {
+		return RecipeResponse.builder()
+				.id(ID_PREFIX + recipe.getId())
+				.name(recipe.getName())
+				.portions(recipe.getPortions())
+				.steps(recipe.getSteps())
+				.ingredients(recipe.getIngredients().stream().map(RecipeApiMapper::toResponse).toList())
+				.build();
 	}
 
-	static IngredientResponse toResponse(IngredientDto ingredient) {
-		return new IngredientResponse(ingredient.name(), ingredient.amount(), ingredient.unit(), ingredient.note());
+	static IngredientResponse toResponse(Ingredient ingredient) {
+		return IngredientResponse.builder()
+				.name(ingredient.getName())
+				.amount(ingredient.getAmount())
+				.unit(ingredient.getUnit())
+				.note(ingredient.getNote())
+				.build();
 	}
 
 }
