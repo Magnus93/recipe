@@ -5,11 +5,11 @@ import org.springframework.stereotype.Component;
 import io.github.magnus93.recipe.core.Recipe;
 
 @Component
-public class RecipeEntityMapper {
+public class RecipeDbMapper {
 
-	private final IngredientEntityMapper ingredientMapper;
+	private final IngredientDbMapper ingredientMapper;
 
-	public RecipeEntityMapper(IngredientEntityMapper ingredientMapper) {
+	public RecipeDbMapper(IngredientDbMapper ingredientMapper) {
 		this.ingredientMapper = ingredientMapper;
 	}
 

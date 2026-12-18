@@ -7,7 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import io.github.magnus93.recipe.persistence.RecipeEntity;
-import io.github.magnus93.recipe.persistence.RecipeEntityMapper;
+import io.github.magnus93.recipe.persistence.RecipeDbMapper;
 import io.github.magnus93.recipe.persistence.RecipeRepository;
 
 @Service
@@ -15,9 +15,9 @@ import io.github.magnus93.recipe.persistence.RecipeRepository;
 public class RecipeService {
 
 	private final RecipeRepository recipeRepository;
-	private final RecipeEntityMapper recipeMapper;
+	private final RecipeDbMapper recipeMapper;
 
-	public RecipeService(RecipeRepository recipeRepository, RecipeEntityMapper recipeMapper) {
+	public RecipeService(RecipeRepository recipeRepository, RecipeDbMapper recipeMapper) {
 		this.recipeRepository = recipeRepository;
 		this.recipeMapper = recipeMapper;
 	}

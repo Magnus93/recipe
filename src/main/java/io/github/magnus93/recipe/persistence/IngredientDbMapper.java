@@ -5,7 +5,7 @@ import org.springframework.stereotype.Component;
 import io.github.magnus93.recipe.core.Ingredient;
 
 @Component
-public class IngredientEntityMapper {
+public class IngredientDbMapper {
 
 	public Ingredient map(RecipeIngredientEntity entity) {
 		return Ingredient.builder()
