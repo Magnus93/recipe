@@ -5,9 +5,7 @@ import org.springframework.stereotype.Component;
 import io.github.magnus93.recipe.core.Recipe;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 
 @Component
 public class RecipeDbMapper {
