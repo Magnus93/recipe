@@ -2,6 +2,7 @@ package io.github.magnus93.recipe.core;
 
 import java.util.List;
 
+import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Limit;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -12,15 +13,11 @@ import io.github.magnus93.recipe.persistence.RecipeRepository;
 
 @Service
 @Transactional
+@RequiredArgsConstructor
 public class RecipeService {
 
 	private final RecipeRepository recipeRepository;
 	private final RecipeDbMapper recipeMapper;
-
-	public RecipeService(RecipeRepository recipeRepository, RecipeDbMapper recipeMapper) {
-		this.recipeRepository = recipeRepository;
-		this.recipeMapper = recipeMapper;
-	}
 
 	/**
 	 * @param after  where the previous page ended, or null for the first page
