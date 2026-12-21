@@ -4,6 +4,11 @@ import org.springframework.stereotype.Component;
 
 import io.github.magnus93.recipe.core.Recipe;
 
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.IntStream;
+
 @Component
 public class RecipeDbMapper {
 
@@ -23,9 +28,17 @@ public class RecipeDbMapper {
 				.build();
 	}
 
-	// TODO: steps and ingredients are not mapped yet
 	public RecipeEntity toEntity(Recipe recipe) {
-		return new RecipeEntity(recipe.getName(), recipe.getPortions());
+		return RecipeEntity.builder()
+				.name(recipe.getName())
+				.portions(recipe.getPortions())
+				.steps(recipe.getSteps().stream()
+						.map(text -> RecipeStepEntity.builder().text(text).build())
+						.collect(Collectors.toCollection(ArrayList::new)))
+				.ingredients(recipe.getIngredients().stream()
+						.map(ingredientMapper::toEntity)
+						.collect(Collectors.toCollection(ArrayList::new)))
+				.build();
 	}
 
 }

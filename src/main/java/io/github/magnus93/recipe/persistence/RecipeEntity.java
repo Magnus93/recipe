@@ -1,5 +1,6 @@
 package io.github.magnus93.recipe.persistence;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.PrePersist;
@@ -8,14 +9,23 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.Id;
+import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.OrderBy;
+import jakarta.persistence.OrderColumn;
 import jakarta.validation.constraints.NotBlank;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.ListIndexBase;
 
 @Entity
 @Table(name = "recipes")
+@Builder
+@NoArgsConstructor(access = AccessLevel.PROTECTED) // required by JPA
+@AllArgsConstructor(access = AccessLevel.PRIVATE) // required by @Builder
 @Getter
 @Setter
 public class RecipeEntity {
@@ -29,22 +39,19 @@ public class RecipeEntity {
 
 	private Integer portions;
 
-	@OneToMany(mappedBy = "recipe")
-	@OrderBy("position")
+	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+	@JoinColumn(name = "recipe_id", nullable = false)
+	@OrderColumn(name = "position")
+	@ListIndexBase(1)
+	@Builder.Default
 	private List<RecipeStepEntity> steps = new ArrayList<>();
 
-	@OneToMany(mappedBy = "recipe")
-	@OrderBy("position")
+	@OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+	@JoinColumn(name = "recipe_id", nullable = false)
+	@OrderColumn(name = "position")
+	@ListIndexBase(1)
+	@Builder.Default
 	private List<RecipeIngredientEntity> ingredients = new ArrayList<>();
-
-	protected RecipeEntity() {
-		// required by JPA
-	}
-
-	public RecipeEntity(String name, Integer portions) {
-		this.name = name;
-		this.portions = portions;
-	}
 
 	@PrePersist
 	void assignId() {

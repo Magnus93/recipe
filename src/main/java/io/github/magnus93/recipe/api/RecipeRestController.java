@@ -20,11 +20,11 @@ import io.github.magnus93.recipe.core.RecipeService;
 
 @RestController
 @RequestMapping("/recipes")
-public class RecipeController {
+public class RecipeRestController {
 
 	private final RecipeService recipeService;
 
-	public RecipeController(RecipeService recipeService) {
+	public RecipeRestController(RecipeService recipeService) {
 		this.recipeService = recipeService;
 	}
 

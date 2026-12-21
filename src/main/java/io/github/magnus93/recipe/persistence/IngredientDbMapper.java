@@ -16,4 +16,13 @@ public class IngredientDbMapper {
 				.build();
 	}
 
+	public RecipeIngredientEntity toEntity(Ingredient ingredient) {
+		return RecipeIngredientEntity.builder()
+				.name(ingredient.getName())
+				.amount(ingredient.getAmount())
+				.unit(ingredient.getUnit())
+				.note(ingredient.getNote())
+				.build();
+	}
+
 }

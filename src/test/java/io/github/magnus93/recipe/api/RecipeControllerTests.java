@@ -21,7 +21,7 @@ import io.github.magnus93.recipe.core.RecipeCursor;
 import io.github.magnus93.recipe.core.RecipeService;
 import io.github.magnus93.recipe.core.Recipe;
 
-@WebMvcTest(RecipeController.class)
+@WebMvcTest(RecipeRestController.class)
 class RecipeControllerTests {
 
 	@Autowired
