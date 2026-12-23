@@ -11,19 +11,21 @@ import jakarta.persistence.criteria.CriteriaQuery;
 import jakarta.persistence.criteria.Predicate;
 import jakarta.persistence.criteria.Root;
 import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Repository;
 
 import io.github.magnus93.recipe.core.CursorPage;
 import io.github.magnus93.recipe.core.InvalidContinuationException;
 import io.github.magnus93.recipe.core.Pagination;
 import io.github.magnus93.recipe.core.RecipeSearchCriteria;
 
-/** Spring finds this by name: fragment interface name + "Impl". */
+/** Hand-written Criteria API queries for recipes. */
+@Repository
 @RequiredArgsConstructor
-class RecipeQueriesImpl implements RecipeQueries {
+public class RecipeSearchRepository {
 
 	private final EntityManager em;
 
-	@Override
+	/** Keyset-paginated search, ordered by (name, id). */
 	public CursorPage<RecipeEntity> search(RecipeSearchCriteria criteria, Pagination pagination) {
 		Keyset after = Keyset.decode(pagination.continuation());
 

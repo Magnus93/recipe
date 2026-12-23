@@ -7,6 +7,7 @@ import org.springframework.transaction.annotation.Transactional;
 import io.github.magnus93.recipe.persistence.RecipeEntity;
 import io.github.magnus93.recipe.persistence.RecipeDbMapper;
 import io.github.magnus93.recipe.persistence.RecipeRepository;
+import io.github.magnus93.recipe.persistence.RecipeSearchRepository;
 
 @Service
 @Transactional
@@ -14,11 +15,12 @@ import io.github.magnus93.recipe.persistence.RecipeRepository;
 public class RecipeService {
 
 	private final RecipeRepository recipeRepository;
+	private final RecipeSearchRepository recipeSearchRepository;
 	private final RecipeDbMapper recipeMapper;
 
 	@Transactional(readOnly = true)
 	public CursorPage<Recipe> search(RecipeSearchCriteria criteria, Pagination pagination) {
-		CursorPage<RecipeEntity> page = recipeRepository.search(criteria, pagination);
+		CursorPage<RecipeEntity> page = recipeSearchRepository.search(criteria, pagination);
 		return new CursorPage<>(
 				page.items().stream().map(recipeMapper::map).toList(),
 				page.continuation());
