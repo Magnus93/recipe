@@ -17,7 +17,9 @@ import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import io.github.magnus93.recipe.core.CursorPage;
-import io.github.magnus93.recipe.core.RecipeCursor;
+import io.github.magnus93.recipe.core.InvalidContinuationException;
+import io.github.magnus93.recipe.core.Pagination;
+import io.github.magnus93.recipe.core.RecipeSearchCriteria;
 import io.github.magnus93.recipe.core.RecipeService;
 import io.github.magnus93.recipe.core.Recipe;
 
@@ -38,8 +40,7 @@ class RecipeControllerTests {
 
 	@Test
 	void getRecipesReturnsPageWithNextToken() throws Exception {
-		RecipeCursor next = new RecipeCursor("Tomato Soup", "Zq7Lm3Pw0bN1");
-		given(recipeService.findPage(null, 2)).willReturn(new CursorPage<>(
+		given(recipeService.search(new RecipeSearchCriteria(null), new Pagination(null, 2))).willReturn(new CursorPage<>(
 				List.of(
 						Recipe.builder()
 								.id("8fK2xQ9mT4aZ")
@@ -55,7 +56,7 @@ class RecipeControllerTests {
 								.steps(List.of())
 								.ingredients(List.of())
 								.build()),
-				next));
+				"next-token"));
 
 		mockMvc.perform(get("/recipes").param("size", "2"))
 				.andExpect(status().isOk())
@@ -63,15 +64,15 @@ class RecipeControllerTests {
 				.andExpect(jsonPath("$.items[0].name").value("Pancakes"))
 				.andExpect(jsonPath("$.items[0].id").value("rec_8fK2xQ9mT4aZ"))
 				.andExpect(jsonPath("$.items[0].portions").value(4))
-				.andExpect(jsonPath("$.continuation").value(PageToken.encode(next)));
+				.andExpect(jsonPath("$.continuation").value("next-token"));
 	}
 
 	@Test
-	void getRecipesPassesDecodedTokenToService() throws Exception {
-		RecipeCursor after = new RecipeCursor("Tomato Soup", "Zq7Lm3Pw0bN1");
-		given(recipeService.findPage(after, 20)).willReturn(new CursorPage<>(List.of(), null));
+	void getRecipesPassesTokenAndFilterToService() throws Exception {
+		given(recipeService.search(new RecipeSearchCriteria("soup"), new Pagination("some-token", 20)))
+				.willReturn(new CursorPage<>(List.of(), null));
 
-		mockMvc.perform(get("/recipes").param("continuation", PageToken.encode(after)))
+		mockMvc.perform(get("/recipes").param("continuation", "some-token").param("name", "soup"))
 				.andExpect(status().isOk())
 				.andExpect(jsonPath("$.items.length()").value(0))
 				.andExpect(jsonPath("$.continuation").doesNotExist());
@@ -79,6 +80,8 @@ class RecipeControllerTests {
 
 	@Test
 	void getRecipesWithInvalidTokenIsRejected() throws Exception {
+		given(recipeService.search(any(), any())).willThrow(new InvalidContinuationException("bad"));
+
 		mockMvc.perform(get("/recipes").param("continuation", "bad"))
 				.andExpect(status().isBadRequest());
 	}

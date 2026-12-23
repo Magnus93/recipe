@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import jakarta.persistence.Id;
+import jakarta.persistence.Index;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderColumn;
@@ -22,7 +23,7 @@ import lombok.Setter;
 import org.hibernate.annotations.ListIndexBase;
 
 @Entity
-@Table(name = "recipes")
+@Table(name = "recipes", indexes = @Index(name = "idx_recipes_name_id", columnList = "name, id")) // for keyset pagination
 @Builder
 @NoArgsConstructor(access = AccessLevel.PROTECTED) // required by JPA
 @AllArgsConstructor(access = AccessLevel.PRIVATE) // required by @Builder
